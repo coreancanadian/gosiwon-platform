@@ -11,6 +11,8 @@ import { EmailVerifiedBanner } from "@/components/EmailVerifiedBanner";
 import { HostPromo } from "@/components/HostPromo";
 import "../globals.css";
 
+const ADSENSE_CLIENT = "ca-pub-3437346121025016";
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -44,6 +46,19 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale}>
+      <head>
+        {/* A plain tag rather than next/script: AdSense's site check reads the
+            snippet from the page source, and rejects next/script's extra
+            attribute. Production only, so local and preview pages never
+            request ads. */}
+        {process.env.VERCEL_ENV === "production" ? (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+            crossOrigin="anonymous"
+          />
+        ) : null}
+      </head>
       <body className="flex min-h-screen flex-col">
         <NextIntlClientProvider>
           <HostPromo />
