@@ -399,6 +399,13 @@ async function runSearch(filters: SearchFilters): Promise<ListingSummary[]> {
 export async function getPropertyBySlug(
   slug: string,
 ): Promise<PropertyWithRelations | null> {
+  // A route param can arrive still percent-encoded when the slug has Hangul
+  // in it (listings hosts created before slugs were romanized).
+  try {
+    slug = decodeURIComponent(slug);
+  } catch {
+    // Not valid percent-encoding — use it as is.
+  }
   if (!isSupabaseConfigured()) {
     return DEMO_PROPERTIES.find((p) => p.slug === slug) ?? null;
   }

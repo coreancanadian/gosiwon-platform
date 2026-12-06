@@ -51,8 +51,8 @@ function slugify(name: string): string {
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-+|-+$/g, "");
-  // Korean names slugify to Hangul, which is valid in a URL but ugly once
-  // percent-encoded — so always append a short random suffix for uniqueness.
+  // Names are romanized before this, so the base is ASCII; the short random
+  // suffix keeps two listings with the same name apart.
   const suffix = Math.random().toString(36).slice(2, 8);
   return `${base || "listing"}-${suffix}`;
 }
@@ -164,7 +164,8 @@ export async function saveListing(
         ...details,
         ...located,
         owner_id: user.id,
-        slug: slugify(fields.name_ko),
+        // Romanized so the URL stays readable ASCII: /property/jamjari-gosiwon-x7k2p1
+        slug: slugify(romanizeName(fields.name_ko)),
         is_published: false, // published by finishListing() once photos are in
       })
       .select("id")
