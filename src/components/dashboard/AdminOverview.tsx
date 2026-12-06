@@ -187,6 +187,7 @@ export async function AdminOverview({
             label={t("claimed")}
             value={listings.claimed}
             hint={t("claimedShare", { pct: claimedPct })}
+            href="/dashboard/host-listings"
           />
           <Tile label={t("unclaimed")} value={listings.unclaimed} />
           <Tile

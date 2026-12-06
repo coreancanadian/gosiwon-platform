@@ -342,7 +342,8 @@
     "contact": "연락처",
     "submittedAt": "신청일",
     "approved": "승인되었습니다",
-    "rejected": "거절되었습니다"
+    "rejected": "거절되었습니다",
+    "hostListings": "사장님 매물"
   },
   "Footer": {
     "tagline": "한국의 고시원과 셰어하우스를 한 곳에서.",
@@ -546,5 +547,22 @@
     "roleOwner": "사장님",
     "roleAdmin": "관리자",
     "unnamed": "이름 없음"
+  },
+  "HostListings": {
+    "title": "사장님 매물",
+    "subtitle": "사장님이 기존 매물을 인증받았거나 새로 등록한 매물이에요. 최근 등록 순으로 보여 드려요.",
+    "summary": "총 {total}개 · 기존 매물 인증 {claimed}개 · 새로 등록 {created}개",
+    "pendingClaims": "검토를 기다리는 인증 요청 {count}건",
+    "sourceClaimed": "기존 매물 인증",
+    "sourceCreated": "새로 등록",
+    "published": "공개 중",
+    "draft": "비공개",
+    "registeredOn": "등록일 {date}",
+    "updatedOn": "최근 수정 {date}",
+    "rooms": "방 {count}개",
+    "inquiries": "문의 {count}건",
+    "noName": "이름 없음",
+    "empty": "아직 사장님이 등록한 매물이 없어요.",
+    "loadFailed": "목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
   }
 }

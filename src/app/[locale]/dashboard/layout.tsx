@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { LayoutDashboard, Home, MessageSquare, BadgeCheck, LifeBuoy } from "lucide-react";
+import { LayoutDashboard, Home, MessageSquare, BadgeCheck, LifeBuoy, Store } from "lucide-react";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { getSupportUnreadCount } from "@/lib/data/support";
@@ -58,7 +58,10 @@ export default async function DashboardLayout({
     { href: "/dashboard/inquiries", label: t("inquiries"), icon: MessageSquare },
     // Approving operator claims transfers a listing, so it stays admin-only.
     ...(profile.role === "admin"
-      ? [{ href: "/dashboard/claims", label: tAdmin("claims"), icon: BadgeCheck }]
+      ? [
+          { href: "/dashboard/host-listings", label: tAdmin("hostListings"), icon: Store },
+          { href: "/dashboard/claims", label: tAdmin("claims"), icon: BadgeCheck },
+        ]
       : []),
     // Admins read every conversation in the inbox; hosts write to the team.
     profile.role === "admin"

@@ -5,8 +5,9 @@ import type { Database } from "@/lib/types/database";
 
 /**
  * Service-role client: bypasses RLS entirely. For trusted server code with no
- * signed-in user behind it (webhooks). Never reachable from a browser, and
- * never to be used to serve a user's own request.
+ * signed-in user behind it (webhooks), and for admin-only reports that check
+ * the caller's role before using it (see getHostListings). Never reachable
+ * from a browser, and never to be used to serve a regular member's request.
  */
 export function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

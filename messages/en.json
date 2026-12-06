@@ -342,7 +342,8 @@
     "contact": "Contact",
     "submittedAt": "Submitted",
     "approved": "Approved",
-    "rejected": "Rejected"
+    "rejected": "Rejected",
+    "hostListings": "Host listings"
   },
   "Footer": {
     "tagline": "Private rooms and share houses across Korea, in one place.",
@@ -546,5 +547,22 @@
     "roleOwner": "Host",
     "roleAdmin": "Admin",
     "unnamed": "No name"
+  },
+  "HostListings": {
+    "title": "Host listings",
+    "subtitle": "Listings a host has claimed or newly added, most recent first.",
+    "summary": "{total} total · {claimed} claimed · {created} newly added",
+    "pendingClaims": "{count, plural, one {# claim} other {# claims}} waiting for review",
+    "sourceClaimed": "Claimed",
+    "sourceCreated": "Newly added",
+    "published": "Published",
+    "draft": "Not published",
+    "registeredOn": "Registered {date}",
+    "updatedOn": "Updated {date}",
+    "rooms": "{count, plural, one {# room} other {# rooms}}",
+    "inquiries": "{count, plural, one {# inquiry} other {# inquiries}}",
+    "noName": "No name",
+    "empty": "No host has registered a listing yet.",
+    "loadFailed": "Couldn't load the list. Please try again shortly."
   }
 }
