@@ -46,7 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: displayName(property, locale),
     description:
-      (isKo ? property.description_ko : property.description_en) ?? undefined,
+      (isKo ? property.description_ko : property.description_en || property.description_ko) ??
+      undefined,
   };
 }
 
@@ -98,7 +99,11 @@ export default async function PropertyPage({ params }: Props) {
 
   const name = displayName(property, locale);
   const address = displayAddress(property, locale);
-  const description = isKo ? property.description_ko : property.description_en;
+  // No English yet (translation pending or failed) → the Korean original
+  // rather than an empty section.
+  const description = isKo
+    ? property.description_ko
+    : property.description_en || property.description_ko;
 
   const images: GalleryImage[] = [...property.property_images]
     .sort((a, b) => Number(b.is_cover) - Number(a.is_cover) || a.sort_order - b.sort_order)

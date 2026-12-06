@@ -124,11 +124,14 @@ export async function saveListing(
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "You need to be signed in." };
 
-  // English fields the host left empty fall back to the Korean sound.
+  // English fields the host left empty fall back to the Korean sound, and an
+  // untranslated description (the editor's live translation didn't finish)
+  // is translated here so the English page always has one.
   const details = {
     ...fields,
     name_en: fields.name_en ?? romanizeName(fields.name_ko),
     address_en: fields.address_en ?? romanizeAddress(fields.address_ko),
+    description_en: fields.description_en ?? (await translateKoToEn(fields.description_ko)),
     updated_at: new Date().toISOString(),
   };
 
