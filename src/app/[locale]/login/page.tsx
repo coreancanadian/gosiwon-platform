@@ -8,9 +8,9 @@ export default async function LoginPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; confirmed?: string }>;
 }) {
-  const [{ locale }, { next, error }] = await Promise.all([params, searchParams]);
+  const [{ locale }, { next, error, confirmed }] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
   const t = await getTranslations("Auth");
 
@@ -28,6 +28,9 @@ export default async function LoginPage({
             // The auth callback sends people here with ?error= when an
             // emailed link was expired, reused, or opened in another browser.
             initialError={error ? t("linkInvalid") : undefined}
+            // The email link confirmed the address but was opened in another
+            // browser, so there's no session here yet.
+            notice={confirmed ? t("confirmedPleaseLogin") : undefined}
           />
         ) : (
           <DemoModeNotice />

@@ -200,6 +200,8 @@ export type Room = {
   max_contract_days: number | null;
   is_available: boolean;
   sort_order: number;
+  /** Identical rooms of this type (migration 0015). */
+  room_count: number;
 }
 
 export type PropertyImage = {

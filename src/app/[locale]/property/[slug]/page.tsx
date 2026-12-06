@@ -259,6 +259,11 @@ export default async function PropertyPage({ params }: Props) {
                       <div>
                         <p className="text-base font-semibold text-ink-900">
                           {room.name}
+                          {room.room_count > 1 ? (
+                            <span className="ml-2 rounded-full bg-ink-100 px-2 py-0.5 text-xs font-medium text-ink-600">
+                              {t("roomCountBadge", { count: room.room_count })}
+                            </span>
+                          ) : null}
                         </p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-500">
                           <span className="flex items-center gap-1">

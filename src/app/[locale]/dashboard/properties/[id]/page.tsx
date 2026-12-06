@@ -8,10 +8,12 @@ import { PropertyEditor } from "@/components/dashboard/PropertyEditor";
 
 export default async function EditPropertyPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<{ complete?: string }>;
 }) {
-  const { locale, id } = await params;
+  const [{ locale, id }, { complete }] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
 
   const property = await getOwnerProperty(id);
@@ -55,6 +57,8 @@ export default async function EditPropertyPage({
         property={property}
         amenities={amenities}
         selectedAmenityIds={selectedAmenityIds}
+        // Sent here by a publish that was refused for missing parts.
+        highlightMissing={complete === "1"}
       />
     </div>
   );

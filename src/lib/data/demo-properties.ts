@@ -38,6 +38,7 @@ const room = (
   max_contract_days: null,
   is_available: true,
   sort_order: roomSeq,
+  room_count: 1,
   ...opts,
 });
 

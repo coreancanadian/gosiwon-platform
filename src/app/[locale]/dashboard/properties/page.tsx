@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ChevronRight, MapPin, Phone, TrainFront } from "lucide-react";
+import { ChevronRight, CircleCheck, MapPin, Phone, TrainFront } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getOwnerProperties } from "@/lib/data/owner";
 import {
@@ -17,7 +17,7 @@ export default async function DashboardPropertiesPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; registered?: string }>;
 }) {
   const [{ locale }, sp] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
@@ -29,6 +29,12 @@ export default async function DashboardPropertiesPage({
 
   return (
     <div>
+      {sp.registered ? (
+        <p className="mb-6 flex items-center gap-2 rounded-[var(--radius-card)] bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+          <CircleCheck className="h-4 w-4 shrink-0" aria-hidden />
+          {t("registeredBanner")}
+        </p>
+      ) : null}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-500">
           {total.toLocaleString()} · {t("myProperties")}

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { trackSignUp } from "@/lib/analytics";
+import { landingPathFor, NEW_LISTING_PATH } from "@/lib/auth-landing";
+import { suppressHostPromo } from "./HostPromoInterstitial";
 
 type Mode = "login" | "signup";
 
@@ -14,16 +16,20 @@ export function AuthForm({
   defaultRole = "tenant",
   redirectTo = "/",
   initialError,
+  notice,
 }: {
   mode: Mode;
   defaultRole?: "tenant" | "owner";
   redirectTo?: string;
   /** Shown on arrival, e.g. when an emailed link couldn't be used. */
   initialError?: string;
+  /** A friendly line above the form, e.g. "email confirmed, please sign in". */
+  notice?: string;
 }) {
   const t = useTranslations("Auth");
   const tCommon = useTranslations("Common");
   const router = useRouter();
+  const locale = useLocale();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -47,7 +53,9 @@ export function AuthForm({
         setPending(false);
         return;
       }
-      router.replace(redirectTo);
+      // With no particular page asked for, a host who hasn't listed anything
+      // yet goes straight to the listing form.
+      router.replace(redirectTo === "/" ? await landingPathFor(supabase) : redirectTo);
       router.refresh();
       return;
     }
@@ -57,7 +65,8 @@ export function AuthForm({
       password,
       options: {
         // Consumed by the handle_new_user() trigger to seed public.profiles.
-        data: { full_name: fullName, role },
+        // locale lets the confirmation link land on the right language.
+        data: { full_name: fullName, role, locale },
         emailRedirectTo: `${window.location.origin}/api/auth/callback`,
       },
     });
@@ -83,10 +92,12 @@ export function AuthForm({
     // A genuine new account — the row exists in auth.users from here on,
     // regardless of whether email confirmation is still pending.
     trackSignUp(role);
+    // A new host has done what the ₩20,000 popup asks — don't show it again.
+    if (role === "owner") suppressHostPromo();
 
     // Supabase returns a session immediately when email confirmation is off.
     if (data.session) {
-      router.replace(role === "owner" ? "/dashboard" : redirectTo);
+      router.replace(role === "owner" ? NEW_LISTING_PATH : redirectTo);
       router.refresh();
       return;
     }
@@ -111,6 +122,11 @@ export function AuthForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
+      {notice && !error ? (
+        <p className="rounded-xl bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800">
+          {notice}
+        </p>
+      ) : null}
       {mode === "signup" ? (
         <>
           <div>

@@ -8,6 +8,25 @@ const DISMISS_KEY = "hostPromoDismissedUntil";
 const DISMISS_HOURS = 24;
 
 /**
+ * Pages where the popup only gets in the way: signing up or in, and a host's
+ * own dashboard. Matched with or without the /en prefix.
+ */
+const QUIET_PATHS = /^(\/en)?\/(login|signup|forgot-password|reset-password|dashboard)(\/|$)/;
+
+/**
+ * Called once someone signs up as a host: they've already done what the
+ * popup asks, so it shouldn't greet them when they come back from the
+ * confirmation email (possibly still signed out, in this browser).
+ */
+export function suppressHostPromo() {
+  try {
+    localStorage.setItem(DISMISS_KEY, String(Date.now() + 365 * 24 * 60 * 60 * 1000));
+  } catch {
+    // Storage blocked — the signed-in check in HostPromo still covers them.
+  }
+}
+
+/**
  * Copy is picked from the browser's own language, not the site's next-intl
  * locale — a deliberate split from how the rest of the app is localized,
  * per the request that this go by navigator.language specifically.
@@ -50,6 +69,11 @@ export function HostPromoInterstitial() {
   // value to be computable identically on server and client), this genuinely
   // has to wait until after hydration — an effect, not a render-time read.
   useEffect(() => {
+    const { pathname, search } = window.location;
+    // Arriving from an email link (verified / confirmed) means they've just
+    // signed up — the popup would be pitching what they already did.
+    if (QUIET_PATHS.test(pathname) || /[?&](verified|confirmed)=/.test(search)) return;
+
     let dismissedUntil = 0;
     try {
       dismissedUntil = Number(localStorage.getItem(DISMISS_KEY) ?? 0);
