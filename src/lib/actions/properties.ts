@@ -87,6 +87,7 @@ const listingSchema = z.object({
         id: z.string().uuid().nullable(),
         name: z.string().trim().min(1).max(100),
         monthly_rent: z.number().int().min(1).max(100_000_000),
+        deposit: z.number().int().min(0).max(1_000_000_000),
         room_count: z.number().int().min(1).max(500),
       }),
     )
@@ -193,6 +194,7 @@ export async function saveListing(
     const row = {
       name: room.name,
       monthly_rent: room.monthly_rent,
+      deposit: room.deposit,
       room_count: room.room_count,
       sort_order: i,
     };

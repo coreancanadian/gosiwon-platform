@@ -226,14 +226,16 @@
     "errType": "Choose a housing type.",
     "errDescription": "Write a short description.",
     "errPhotos": "Add at least one photo.",
-    "errRooms": "Each room needs a name, monthly rent and count.",
+    "errRooms": "Each room needs a name, monthly rent and count. Deposit, if any, must be a number.",
     "errAmenities": "Select at least {min} amenities.",
     "fixErrors": "Fill in the items marked in red.",
     "newListingIntro": "Fill in everything marked * and press “Register listing” — it goes live right away.",
     "registerListing": "Register listing",
     "saveListing": "Save",
     "savingListing": "Saving…",
-    "registeredBanner": "Your listing is registered and live."
+    "registeredBanner": "Your listing is registered and live.",
+    "depositOptional": "Deposit (optional)",
+    "depositPlaceholder": "Leave blank if none"
   },
   "Messages": {
     "title": "Messages",

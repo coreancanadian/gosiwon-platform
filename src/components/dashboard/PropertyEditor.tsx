@@ -42,6 +42,8 @@ type RoomDraft = {
   id: string | null;
   name: string;
   monthly_rent: string;
+  /** Optional — blank means no deposit. */
+  deposit: string;
   room_count: string;
 };
 
@@ -208,18 +210,19 @@ export function PropertyEditor({
         id: r.id,
         name: r.name,
         monthly_rent: r.monthly_rent.toString(),
+        deposit: r.deposit > 0 ? r.deposit.toString() : "",
         room_count: (r.room_count ?? 1).toString(),
       }));
     return existing.length > 0
       ? existing
-      : [{ key: newKey(), id: null, name: roomLetter(0), monthly_rent: "", room_count: "1" }];
+      : [{ key: newKey(), id: null, name: roomLetter(0), monthly_rent: "", deposit: "", room_count: "1" }];
   });
   const updateRoom = (key: string, patch: Partial<RoomDraft>) =>
     setRooms((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const addRoom = () =>
     setRooms((rs) => [
       ...rs,
-      { key: newKey(), id: null, name: roomLetter(rs.length), monthly_rent: "", room_count: "1" },
+      { key: newKey(), id: null, name: roomLetter(rs.length), monthly_rent: "", deposit: "", room_count: "1" },
     ]);
   const removeRoom = (key: string) => setRooms((rs) => rs.filter((r) => r.key !== key));
 
@@ -278,6 +281,9 @@ export function PropertyEditor({
   const roomInvalid = (r: RoomDraft) => ({
     name: !r.name.trim(),
     rent: !(Number(r.monthly_rent) > 0),
+    deposit:
+      r.deposit.trim() !== "" &&
+      !(Number.isInteger(Number(r.deposit)) && Number(r.deposit) >= 0),
     count: !(Number.isInteger(Number(r.room_count)) && Number(r.room_count) >= 1),
   });
   const missing: Record<ListingRequirement, boolean> = {
@@ -341,6 +347,7 @@ export function PropertyEditor({
           id: r.id,
           name: r.name,
           monthly_rent: Number(r.monthly_rent),
+          deposit: r.deposit.trim() === "" ? 0 : Number(r.deposit),
           room_count: Number(r.room_count),
         })),
         amenityIds: [...selected],
@@ -707,18 +714,19 @@ export function PropertyEditor({
         invalid={err("rooms")}
       >
         <div className="space-y-3">
-          <div className="hidden grid-cols-[1.6fr_1.2fr_0.8fr_auto] gap-2 px-3 text-xs font-medium text-ink-500 sm:grid">
+          <div className="hidden grid-cols-[1.4fr_1.1fr_1.1fr_0.8fr_auto] gap-2 px-3 text-xs font-medium text-ink-500 sm:grid">
             <span>{t("roomName")}</span>
             <span>{t("monthlyRent")}</span>
+            <span>{t("depositOptional")}</span>
             <span>{t("roomCount")}</span>
             <span className="w-9" />
           </div>
           {rooms.map((room) => {
-            const bad = showErrors ? roomInvalid(room) : { name: false, rent: false, count: false };
+            const bad = showErrors ? roomInvalid(room) : { name: false, rent: false, deposit: false, count: false };
             return (
               <div
                 key={room.key}
-                className="grid grid-cols-[1fr_1fr] gap-2 rounded-xl border border-ink-200 p-3 sm:grid-cols-[1.6fr_1.2fr_0.8fr_auto]"
+                className="grid grid-cols-[1fr_1fr] gap-2 rounded-xl border border-ink-200 p-3 sm:grid-cols-[1.4fr_1.1fr_1.1fr_0.8fr_auto]"
               >
                 <input
                   value={room.name}
@@ -742,7 +750,22 @@ export function PropertyEditor({
                     {t("won")}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="relative">
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    value={room.deposit}
+                    onChange={(e) => updateRoom(room.key, { deposit: e.target.value })}
+                    placeholder={t("depositPlaceholder")}
+                    aria-label={t("depositOptional")}
+                    className={`${inputClass(bad.deposit)} pr-8`}
+                  />
+                  <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-ink-400">
+                    {t("won")}
+                  </span>
+                </div>
+                <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
                   <div className="relative flex-1">
                     <input
                       type="number"
