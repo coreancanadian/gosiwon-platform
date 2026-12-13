@@ -106,9 +106,11 @@ export function AddressSearch({
             const pickedRoad = data.userSelectedType === "R" && road;
             onSelectRef.current({
               address: pickedRoad ? road : (jibun ?? data.address),
-              addressEnglish: pickedRoad
+              // Other listings don't name the country, so drop it here too.
+              addressEnglish: (pickedRoad
                 ? data.roadAddressEnglish
-                : data.jibunAddressEnglish || data.autoJibunAddressEnglish || data.addressEnglish,
+                : data.jibunAddressEnglish || data.autoJibunAddressEnglish || data.addressEnglish
+              ).replace(/,\s*Republic of Korea$/i, ""),
               roadAddress: road,
               jibunAddress: jibun,
             });
