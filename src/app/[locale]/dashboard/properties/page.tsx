@@ -54,9 +54,9 @@ export default async function DashboardPropertiesPage({
               property.price_max,
               loc,
             );
-            // Enriched listings carry a road address; un-enriched ones still
-            // show only the district they were imported with.
-            const enriched = property.address_source === "kakao_place";
+            // Enriched or host-verified listings carry a full address;
+            // un-enriched ones still show only the imported district.
+            const enriched = property.address_source !== "import";
 
             return (
               <div

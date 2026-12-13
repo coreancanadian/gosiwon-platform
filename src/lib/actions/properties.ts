@@ -72,6 +72,9 @@ const listingSchema = z.object({
   address_ko: z.string().trim().min(1).max(500),
   address_en: optionalText(500),
   address_detail: optionalText(200),
+  // Set when the address came from the postcode search (verified).
+  road_address: optionalText(500).optional(),
+  jibun_address: optionalText(500).optional(),
   property_type: z.enum(PROPERTY_TYPES as [PropertyType, ...PropertyType[]]),
   gender: z.enum(["any", "male", "female"]),
   age_min: z.number().int().min(0).max(120).nullable(),
@@ -137,6 +140,7 @@ export async function saveListing(
 
   let propertyId = givenId;
   let geocodeNeeded = true;
+  let addressChanged = true;
 
   if (propertyId) {
     const { data: existing } = await supabase
@@ -146,13 +150,21 @@ export async function saveListing(
       .eq("owner_id", user.id)
       .maybeSingle();
     if (!existing) return { ok: false, error: "Listing not found." };
-    geocodeNeeded =
-      existing.address_ko !== fields.address_ko || existing.lat == null || existing.lng == null;
+    addressChanged = existing.address_ko !== fields.address_ko;
+    geocodeNeeded = addressChanged || existing.lat == null || existing.lng == null;
   }
 
   // The map pin comes from the address — hosts no longer type coordinates.
-  const coords = geocodeNeeded ? await geocodeAddress(fields.address_ko) : null;
-  const located = coords ? { lat: coords.lat, lng: coords.lng } : {};
+  // The road address geocodes most precisely when the search gave us one.
+  const coords = geocodeNeeded
+    ? await geocodeAddress(fields.road_address ?? fields.address_ko)
+    : null;
+  const located: Record<string, unknown> = coords ? { lat: coords.lat, lng: coords.lng } : {};
+  // A newly picked address from the official search counts as verified.
+  if (addressChanged && (fields.road_address || fields.jibun_address)) {
+    located.address_source = "manual";
+    located.address_verified_at = new Date().toISOString();
+  }
 
   if (propertyId) {
     const { error } = await supabase

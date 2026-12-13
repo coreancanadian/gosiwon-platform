@@ -198,7 +198,7 @@
     "addressKo": "Address (Korean)",
     "addressEn": "Address (English)",
     "addressPlaceholder": "e.g. 서울 서대문구 연세로 10",
-    "addressDetail": "Address detail",
+    "addressDetail": "Address detail (building, unit, floor)",
     "propertyTypeLabel": "Housing type",
     "choose": "Choose one",
     "genderLabel": "Gender",
@@ -222,7 +222,7 @@
     "roomUnit": "",
     "amenitiesCount": "{count} selected (at least {min})",
     "errName": "Enter the business name.",
-    "errAddress": "Enter the address.",
+    "errAddress": "Choose the address with “Find address”.",
     "errType": "Choose a housing type.",
     "errDescription": "Write a short description.",
     "errPhotos": "Add at least one photo.",
@@ -246,7 +246,14 @@
     "markDone": "Move to Completed",
     "markDoneConfirm": "Move this conversation to Completed? Neither side can send more messages. You can bring it back later with “Reopen”.",
     "reopen": "Reopen",
-    "reopenConfirm": "Reopen this conversation? It goes back to Waiting or In conversation and messages can be sent again."
+    "reopenConfirm": "Reopen this conversation? It goes back to Waiting or In conversation and messages can be sent again.",
+    "addressSearch": "Find address",
+    "addressSearchAgain": "Search again",
+    "addressSearchTitle": "Find address",
+    "addressSearchPlaceholder": "Press “Find address” to look it up",
+    "addressSearchFailed": "Couldn't load the address search. Please try again shortly.",
+    "addressDetailPlaceholder": "e.g. 3F, Room 302",
+    "close": "Close"
   },
   "Messages": {
     "title": "Messages",

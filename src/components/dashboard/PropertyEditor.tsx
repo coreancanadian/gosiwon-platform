@@ -22,6 +22,7 @@ import {
 } from "@/lib/listing-rules";
 import { romanizeAddress, romanizeName } from "@/lib/localize";
 import { publicImageUrl } from "@/lib/storage";
+import { AddressSearch, type VerifiedAddress } from "./AddressSearch";
 import type {
   Amenity,
   GenderPolicy,
@@ -142,6 +143,9 @@ export function PropertyEditor({
     address_ko: property?.address_ko ?? "",
     address_en: property?.address_en ?? "",
     address_detail: property?.address_detail ?? "",
+    // Filled from the address search; sent so the server can mark it verified.
+    road_address: property?.road_address ?? null,
+    jibun_address: property?.jibun_address ?? null,
     property_type: (property?.property_type ?? "") as PropertyType | "",
     gender: (property?.gender ?? "any") as GenderPolicy,
     age_min: property?.age_min?.toString() ?? "",
@@ -159,22 +163,25 @@ export function PropertyEditor({
   // English value that doesn't match what we'd generate was written by hand.
   const [auto, setAuto] = useState(() => ({
     name: !property?.name_en || property.name_en === romanizeName(property.name_ko),
-    address:
-      !property?.address_en || property.address_en === romanizeAddress(property.address_ko),
     description: !property?.description_en,
   }));
 
   function onKoreanName(v: string) {
     setForm((f) => ({ ...f, name_ko: v, name_en: auto.name ? romanizeName(v) : f.name_en }));
   }
-  function onKoreanAddress(v: string) {
+  /** An address picked from the official search, with its English form. */
+  function onAddressSelected(a: VerifiedAddress) {
     setForm((f) => ({
       ...f,
-      address_ko: v,
-      address_en: auto.address ? romanizeAddress(v) : f.address_en,
+      address_ko: a.address,
+      address_en: a.addressEnglish || romanizeAddress(a.address),
+      road_address: a.roadAddress,
+      jibun_address: a.jibunAddress,
     }));
+    // Next step is the unit: 동 / 호수.
+    setTimeout(() => document.getElementById("address_detail")?.focus(), 50);
   }
-  function onEnglish(field: "name" | "address" | "description", v: string) {
+  function onEnglish(field: "name" | "description", v: string) {
     setForm((f) => ({ ...f, [`${field}_en`]: v }));
     // Clearing the box hands it back to the automatic fill.
     setAuto((a) => ({ ...a, [field]: v.trim() === "" }));
@@ -331,6 +338,8 @@ export function PropertyEditor({
         address_ko: form.address_ko,
         address_en: form.address_en,
         address_detail: form.address_detail,
+        road_address: form.road_address,
+        jibun_address: form.jibun_address,
         property_type: form.property_type as PropertyType,
         gender: form.gender,
         age_min: numOrNull(form.age_min),
@@ -456,13 +465,21 @@ export function PropertyEditor({
               {t("addressKo")}
               <RequiredMark />
             </label>
-            <input
-              id="address_ko"
-              value={form.address_ko}
-              onChange={(e) => onKoreanAddress(e.target.value)}
-              placeholder={t("addressPlaceholder")}
-              className={inputClass(err("address"))}
-            />
+            <div className="flex gap-2">
+              {/* Only the search can set this — no hand-typed addresses. */}
+              <input
+                id="address_ko"
+                value={form.address_ko}
+                readOnly
+                placeholder={t("addressSearchPlaceholder")}
+                className={`${inputClass(err("address"))} bg-ink-50`}
+              />
+              <AddressSearch
+                onSelect={onAddressSelected}
+                invalid={err("address")}
+                label={form.address_ko ? t("addressSearchAgain") : t("addressSearch")}
+              />
+            </div>
             <FieldError show={err("address")}>{t("errAddress")}</FieldError>
           </div>
           <div>
@@ -472,7 +489,7 @@ export function PropertyEditor({
             <input
               id="address_en"
               value={form.address_en}
-              onChange={(e) => onEnglish("address", e.target.value)}
+              onChange={(e) => set("address_en")(e.target.value)}
               className={inputClass()}
             />
           </div>
@@ -485,6 +502,7 @@ export function PropertyEditor({
               id="address_detail"
               value={form.address_detail}
               onChange={(e) => set("address_detail")(e.target.value)}
+              placeholder={t("addressDetailPlaceholder")}
               className={inputClass()}
             />
           </div>
