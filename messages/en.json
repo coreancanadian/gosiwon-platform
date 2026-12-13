@@ -235,7 +235,14 @@
     "savingListing": "Saving…",
     "registeredBanner": "Your listing is registered and live.",
     "depositOptional": "Deposit (optional)",
-    "depositPlaceholder": "Leave blank if none"
+    "depositPlaceholder": "Leave blank if none",
+    "stageWaiting": "Waiting",
+    "stageTalking": "In conversation",
+    "stageDone": "Completed",
+    "movedIn": "Moved in",
+    "stageWaitingHint": "Inquiries you haven't replied to yet.",
+    "stageTalkingHint": "Inquiries you've replied to or accepted, most recent first.",
+    "stageDoneHint": "Declined, closed, or moved-in inquiries."
   },
   "Messages": {
     "title": "Messages",

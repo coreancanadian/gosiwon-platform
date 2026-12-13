@@ -68,6 +68,75 @@ export async function getMyInquiries(
   return (data ?? []) as unknown as InquiryListItem[];
 }
 
+/** Where a host's inquiry stands, for the dashboard's three tabs. */
+export type InquiryStage = "waiting" | "talking" | "done";
+
+export interface OwnerInquiryItem extends InquiryListItem {
+  stage: InquiryStage;
+  /** Latest message (or the inquiry itself) — what the lists sort by. */
+  lastActivityAt: string;
+  movedIn: boolean;
+}
+
+/**
+ * The host's inquiries, each placed in a stage:
+ *  - waiting: still pending and nobody on the host side has replied
+ *  - talking: replied to or accepted, and no move-in yet
+ *  - done:    declined, closed, or a move-in was confirmed
+ */
+export async function getOwnerInquiryBoard(): Promise<OwnerInquiryItem[]> {
+  const inquiries = await getMyInquiries("owner");
+  if (inquiries.length === 0) return [];
+
+  const supabase = await createClient();
+  const ids = inquiries.map((i) => i.id);
+  const replied = new Set<string>();
+  const lastAt = new Map<string, string>();
+  const movedIn = new Set<string>();
+  const tenantOf = new Map(inquiries.map((q) => [q.id, q.tenant_id]));
+
+  // Chunked so the id list stays well inside URL limits.
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    const [{ data: messages, error: msgError }, { data: stays, error: stayError }] =
+      await Promise.all([
+        supabase
+          .from("messages")
+          .select("inquiry_id, sender_id, created_at")
+          .in("inquiry_id", chunk),
+        supabase.from("stays").select("inquiry_id").in("inquiry_id", chunk),
+      ]);
+    if (msgError) throw new Error(`Failed to load messages: ${msgError.message}`);
+    if (stayError) throw new Error(`Failed to load stays: ${stayError.message}`);
+
+    for (const m of messages ?? []) {
+      // The host or the Campusflat team answering counts as a reply.
+      if (m.sender_id !== tenantOf.get(m.inquiry_id)) replied.add(m.inquiry_id);
+      const prev = lastAt.get(m.inquiry_id);
+      if (!prev || m.created_at > prev) lastAt.set(m.inquiry_id, m.created_at);
+    }
+    for (const s of stays ?? []) if (s.inquiry_id) movedIn.add(s.inquiry_id);
+  }
+
+  return inquiries
+    .map((q) => {
+      const isMovedIn = movedIn.has(q.id);
+      const stage: InquiryStage =
+        isMovedIn || q.status === "declined" || q.status === "closed"
+          ? "done"
+          : q.status === "accepted" || replied.has(q.id)
+            ? "talking"
+            : "waiting";
+      return {
+        ...q,
+        stage,
+        movedIn: isMovedIn,
+        lastActivityAt: lastAt.get(q.id) ?? q.created_at,
+      };
+    })
+    .sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt));
+}
+
 export async function getInquiryThread(
   inquiryId: string,
 ): Promise<InquiryThread | null> {

@@ -235,7 +235,14 @@
     "savingListing": "저장 중…",
     "registeredBanner": "매물이 등록되어 공개되었어요.",
     "depositOptional": "보증금 (선택)",
-    "depositPlaceholder": "없으면 비워 두세요"
+    "depositPlaceholder": "없으면 비워 두세요",
+    "stageWaiting": "대기 중",
+    "stageTalking": "대화 중",
+    "stageDone": "완료됨",
+    "movedIn": "입주 완료",
+    "stageWaitingHint": "아직 답장하지 않은 문의예요.",
+    "stageTalkingHint": "답장했거나 승인한 문의예요. 최근 대화 순으로 보여요.",
+    "stageDoneHint": "거절·종료되었거나 입주가 확정된 문의예요."
   },
   "Messages": {
     "title": "메시지",

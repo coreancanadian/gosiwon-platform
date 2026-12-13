@@ -17,10 +17,16 @@ export async function InquiryCard({
   inquiry,
   href,
   locale,
+  badge,
+  activityAt,
 }: {
   inquiry: InquiryListItem;
   href: string;
   locale: Locale;
+  /** Overrides the status chip, e.g. "대화 중" on the host dashboard. */
+  badge?: { label: string; className: string };
+  /** Latest message time; shown instead of the inquiry's creation date. */
+  activityAt?: string;
 }) {
   const tEnum = await getTranslations("Enums");
 
@@ -37,9 +43,9 @@ export async function InquiryCard({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[inquiry.status]}`}
+            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${badge?.className ?? STATUS_STYLES[inquiry.status]}`}
           >
-            {tEnum(`inquiryStatus.${inquiry.status}`)}
+            {badge?.label ?? tEnum(`inquiryStatus.${inquiry.status}`)}
           </span>
           {inquiry.rooms ? (
             <span className="text-xs text-ink-400">{inquiry.rooms.name}</span>
@@ -57,7 +63,7 @@ export async function InquiryCard({
         ) : null}
 
         <p className="mt-1 text-xs text-ink-400">
-          {new Date(inquiry.created_at).toLocaleDateString()}
+          {new Date(activityAt ?? inquiry.created_at).toLocaleDateString()}
           {inquiry.move_in_date ? ` · ${inquiry.move_in_date}` : ""}
         </p>
       </div>
