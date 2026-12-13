@@ -242,7 +242,11 @@
     "movedIn": "입주 완료",
     "stageWaitingHint": "아직 답장하지 않은 문의예요.",
     "stageTalkingHint": "답장했거나 승인한 문의예요. 최근 대화 순으로 보여요.",
-    "stageDoneHint": "거절·종료되었거나 입주가 확정된 문의예요."
+    "stageDoneHint": "거절·종료되었거나 입주가 확정된 문의예요.",
+    "markDone": "완료됨으로 이동",
+    "markDoneConfirm": "이 대화를 ‘완료됨’으로 옮길까요? 옮기면 양쪽 모두 메시지를 더 보낼 수 없어요. 나중에 ‘다시 열기’로 되돌릴 수 있어요.",
+    "reopen": "다시 열기",
+    "reopenConfirm": "이 대화를 다시 열까요? ‘대기 중’ 또는 ‘대화 중’으로 돌아가고, 다시 메시지를 주고받을 수 있어요."
   },
   "Messages": {
     "title": "메시지",
@@ -253,7 +257,8 @@
     "acceptedNotice": "문의가 승인되었습니다. 이제 연락처를 확인할 수 있습니다.",
     "declinedNotice": "이 문의는 거절되었습니다.",
     "pendingNotice": "호스트의 응답을 기다리는 중입니다.",
-    "fromTeam": "캠퍼스플랫 운영팀"
+    "fromTeam": "캠퍼스플랫 운영팀",
+    "closedNotice": "완료된 대화예요. 더 이상 메시지를 보낼 수 없어요."
   },
   "Auth": {
     "loginTitle": "로그인",

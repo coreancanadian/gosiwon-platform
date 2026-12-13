@@ -99,10 +99,13 @@ export async function createInquiry(input: unknown): Promise<ActionResult> {
 
 const respondSchema = z.object({
   inquiryId: z.string().uuid(),
-  status: z.enum(["accepted", "declined", "closed"]),
+  status: z.enum(["accepted", "declined", "closed", "pending"]),
 });
 
-/** Owner accepts or declines; tenant may close their own thread. */
+/**
+ * Owner accepts or declines; either party may close (move to Completed);
+ * the owner may reopen a closed thread (back to pending).
+ */
 export async function respondToInquiry(input: unknown): Promise<ActionResult> {
   if (!isSupabaseConfigured()) {
     return { ok: false, error: "Database is not configured." };
@@ -120,7 +123,7 @@ export async function respondToInquiry(input: unknown): Promise<ActionResult> {
 
   const { data: inquiry } = await supabase
     .from("inquiries")
-    .select("owner_id, tenant_id")
+    .select("owner_id, tenant_id, status")
     .eq("id", inquiryId)
     .single();
 
@@ -134,6 +137,10 @@ export async function respondToInquiry(input: unknown): Promise<ActionResult> {
   }
   if (status === "closed" && !isOwner && !isTenant) {
     return { ok: false, error: "Not allowed." };
+  }
+  // Reopening only undoes a close — it can't un-decline or un-accept.
+  if (status === "pending" && inquiry.status !== "closed") {
+    return { ok: false, error: "Only a closed inquiry can be reopened." };
   }
 
   const { error } = await supabase

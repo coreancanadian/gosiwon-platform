@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, Phone, Send, X } from "lucide-react";
+import { Check, CircleCheck, Loader2, Phone, RotateCcw, Send, X } from "lucide-react";
 import { respondToInquiry, sendMessage } from "@/lib/actions/inquiries";
 import { trackMessageSent } from "@/lib/analytics";
 import type { InquiryThread } from "@/lib/data/inquiries";
@@ -36,9 +36,13 @@ export function MessageThread({ thread }: { thread: InquiryThread }) {
     });
   }
 
-  function onRespond(status: "accepted" | "declined") {
-    const confirmText =
-      status === "accepted" ? tDash("acceptConfirm") : tDash("declineConfirm");
+  function onRespond(status: "accepted" | "declined" | "closed" | "pending") {
+    const confirmText = {
+      accepted: tDash("acceptConfirm"),
+      declined: tDash("declineConfirm"),
+      closed: tDash("markDoneConfirm"),
+      pending: tDash("reopenConfirm"),
+    }[status];
     if (!window.confirm(confirmText)) return;
     setError(null);
 
@@ -64,7 +68,7 @@ export function MessageThread({ thread }: { thread: InquiryThread }) {
         className={`rounded-[var(--radius-card)] border p-4 ${
           thread.status === "accepted"
             ? "border-emerald-300 bg-emerald-50"
-            : thread.status === "declined"
+            : thread.status === "declined" || thread.status === "closed"
               ? "border-ink-300 bg-ink-50"
               : "border-amber-300 bg-amber-50"
         }`}
@@ -74,7 +78,9 @@ export function MessageThread({ thread }: { thread: InquiryThread }) {
             ? t("acceptedNotice")
             : thread.status === "declined"
               ? t("declinedNotice")
-              : t("pendingNotice")}
+              : thread.status === "closed"
+                ? t("closedNotice")
+                : t("pendingNotice")}
         </p>
 
         {hasContactDetails ? (
@@ -87,8 +93,10 @@ export function MessageThread({ thread }: { thread: InquiryThread }) {
         ) : null}
 
         {/* Only the host sees accept/decline, and only while pending. */}
-        {thread.viewerIsOwner && thread.status === "pending" ? (
-          <div className="mt-3 flex gap-2">
+        {thread.viewerIsOwner && thread.status !== "declined" ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {thread.status === "pending" ? (
+              <>
             <button
               type="button"
               onClick={() => onRespond("accepted")}
@@ -107,6 +115,32 @@ export function MessageThread({ thread }: { thread: InquiryThread }) {
               <X className="h-4 w-4" aria-hidden />
               {tDash("decline")}
             </button>
+              </>
+            ) : null}
+            {/* The host can file any open conversation under Completed — or
+                bring a closed one back. A confirmed move-in is already
+                Completed, so it doesn't need the button. */}
+            {thread.status === "closed" ? (
+              <button
+                type="button"
+                onClick={() => onRespond("pending")}
+                disabled={pending}
+                className="flex items-center gap-1.5 rounded-lg border border-ink-300 bg-white px-3.5 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-100 disabled:opacity-60"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden />
+                {tDash("reopen")}
+              </button>
+            ) : !thread.stay ? (
+              <button
+                type="button"
+                onClick={() => onRespond("closed")}
+                disabled={pending}
+                className="flex items-center gap-1.5 rounded-lg border border-ink-300 bg-white px-3.5 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-100 disabled:opacity-60 sm:ml-auto"
+              >
+                <CircleCheck className="h-4 w-4" aria-hidden />
+                {tDash("markDone")}
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>

@@ -242,7 +242,11 @@
     "movedIn": "Moved in",
     "stageWaitingHint": "Inquiries you haven't replied to yet.",
     "stageTalkingHint": "Inquiries you've replied to or accepted, most recent first.",
-    "stageDoneHint": "Declined, closed, or moved-in inquiries."
+    "stageDoneHint": "Declined, closed, or moved-in inquiries.",
+    "markDone": "Move to Completed",
+    "markDoneConfirm": "Move this conversation to Completed? Neither side can send more messages. You can bring it back later with “Reopen”.",
+    "reopen": "Reopen",
+    "reopenConfirm": "Reopen this conversation? It goes back to Waiting or In conversation and messages can be sent again."
   },
   "Messages": {
     "title": "Messages",
@@ -253,7 +257,8 @@
     "acceptedNotice": "Your inquiry was accepted. You can now see the host's contact details.",
     "declinedNotice": "This inquiry was declined.",
     "pendingNotice": "Waiting for the host to respond.",
-    "fromTeam": "Campusflat Team"
+    "fromTeam": "Campusflat Team",
+    "closedNotice": "This conversation is completed. No more messages can be sent."
   },
   "Auth": {
     "loginTitle": "Log in",
