@@ -95,7 +95,7 @@ async function signupEmail(admin: Admin, id: string): Promise<NotificationEmail 
 async function messageEmail(admin: Admin, id: string): Promise<NotificationEmail | null> {
   const { data: message } = await admin
     .from("messages")
-    .select("sender_id, body, created_at, inquiry_id")
+    .select("sender_id, body, image_ids, created_at, inquiry_id")
     .eq("id", id)
     .maybeSingle();
   if (!message) return null;
@@ -127,12 +127,14 @@ async function messageEmail(admin: Admin, id: string): Promise<NotificationEmail
   if (listing) rows.push(listing.row);
   if (isFirst && inquiry.move_in_date) rows.push({ label: "입주 희망일", value: inquiry.move_in_date });
   if (isFirst && inquiry.duration_months) rows.push({ label: "거주 기간", value: `${inquiry.duration_months}개월` });
+  // The photos themselves stay in private storage.
+  if (message.image_ids.length > 0) rows.push({ label: "사진", value: `${message.image_ids.length}장` });
   rows.push({ label: "시각", value: kst(message.created_at) });
 
   return {
     subject: `[캠퍼스플랫] ${isFirst ? "새 문의" : "새 메시지"}: ${person.name} → ${listing?.name ?? "매물"}`,
     rows,
-    message: message.body,
+    message: message.body || undefined,
     // Only the two parties can open a thread, so the link only works when the
     // operator is the host (true for every listing nobody has claimed yet).
     cta:

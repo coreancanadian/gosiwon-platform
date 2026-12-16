@@ -259,6 +259,8 @@ export type Property = {
   is_published: boolean;
   /** Set when the host deleted the listing; the record is kept (migration 0016). */
   archived_at: string | null;
+  /** When the current host first put it live (migration 0017). */
+  first_published_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -336,7 +338,10 @@ export type Message = {
   id: string;
   inquiry_id: string;
   sender_id: string;
+  /** Empty when the message is only photos. */
   body: string;
+  /** Photos, stored at message-images/<inquiry_id>/<image_id>.jpg (migration 0017). */
+  image_ids: string[];
   created_at: string;
   read_at: string | null;
 }

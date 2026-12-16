@@ -1,12 +1,27 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Check, CircleCheck, Loader2, Phone, RotateCcw, Send, X } from "lucide-react";
+import { Check, CircleCheck, ImagePlus, Loader2, Phone, RotateCcw, Send, X } from "lucide-react";
 import { respondToInquiry, sendMessage } from "@/lib/actions/inquiries";
 import { trackMessageSent } from "@/lib/analytics";
+import { MessageImages } from "@/components/MessageImages";
+import { createClient } from "@/lib/supabase/client";
+import {
+  MAX_MESSAGE_IMAGES,
+  MAX_PICKED_IMAGE_BYTES,
+  MESSAGE_IMAGE_BUCKET,
+  messageImagePath,
+  toMessageJpeg,
+} from "@/lib/message-images";
 import type { InquiryThread } from "@/lib/data/inquiries";
+
+// iPhones convert their HEIC photos to JPEG when only these are accepted.
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+/** A photo waiting to be sent, already shrunk. */
+type PhotoDraft = { id: string; blob: Blob; preview: string; uploaded: boolean };
 
 export function MessageThread({ thread }: { thread: InquiryThread }) {
   const t = useTranslations("Messages");
@@ -17,14 +32,77 @@ export function MessageThread({ thread }: { thread: InquiryThread }) {
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [photos, setPhotos] = useState<PhotoDraft[]>([]);
+  const [preparing, setPreparing] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const canSend = !pending && !preparing && (body.trim() !== "" || photos.length > 0);
+
+  async function onPickPhotos(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (picked.length === 0) return;
+    setError(null);
+
+    const room = MAX_MESSAGE_IMAGES - photos.length;
+    if (picked.length > room) setError(t("tooManyPhotos", { max: MAX_MESSAGE_IMAGES }));
+
+    setPreparing(true);
+    const ready: PhotoDraft[] = [];
+    for (const file of picked.slice(0, room)) {
+      if (!PHOTO_TYPES.includes(file.type)) {
+        setError(t("photoTypeNotAllowed"));
+      } else if (file.size > MAX_PICKED_IMAGE_BYTES) {
+        setError(t("photoTooLarge"));
+      } else {
+        try {
+          const blob = await toMessageJpeg(file);
+          ready.push({
+            id: crypto.randomUUID(),
+            blob,
+            preview: URL.createObjectURL(blob),
+            uploaded: false,
+          });
+        } catch {
+          setError(t("photoUnreadable"));
+        }
+      }
+    }
+    setPhotos((ps) => [...ps, ...ready]);
+    setPreparing(false);
+  }
+
+  function removePhoto(photo: PhotoDraft) {
+    URL.revokeObjectURL(photo.preview);
+    setPhotos((ps) => ps.filter((p) => p.id !== photo.id));
+  }
 
   function onSend(e: React.FormEvent) {
     e.preventDefault();
-    if (!body.trim()) return;
+    if (!canSend) return;
     setError(null);
 
     startTransition(async () => {
-      const result = await sendMessage({ inquiryId: thread.id, body });
+      const storage = createClient().storage.from(MESSAGE_IMAGE_BUCKET);
+      for (const photo of photos) {
+        if (photo.uploaded) continue;
+        const { error: uploadError } = await storage.upload(
+          messageImagePath(thread.id, photo.id),
+          photo.blob,
+          { contentType: "image/jpeg" },
+        );
+        if (uploadError) {
+          setError(t("photoUploadFailed"));
+          return;
+        }
+        // Remembered, so retrying after a later failure doesn't send it twice.
+        setPhotos((ps) => ps.map((p) => (p.id === photo.id ? { ...p, uploaded: true } : p)));
+      }
+
+      const result = await sendMessage({
+        inquiryId: thread.id,
+        body,
+        imageIds: photos.map((p) => p.id),
+      });
       if (!result.ok) {
         setError(result.error ?? "Failed to send.");
         return;
@@ -32,6 +110,8 @@ export function MessageThread({ thread }: { thread: InquiryThread }) {
       // A reply within an existing thread — not a new inquiry.
       trackMessageSent(false);
       setBody("");
+      photos.forEach((p) => URL.revokeObjectURL(p.preview));
+      setPhotos([]);
       router.refresh();
     });
   }
@@ -178,6 +258,11 @@ export function MessageThread({ thread }: { thread: InquiryThread }) {
                       {t("fromTeam")}
                     </span>
                   ) : null}
+                  {message.image_ids?.length > 0 ? (
+                    <div className={`-mx-1.5 -mt-0.5 ${message.body ? "mb-2" : ""}`}>
+                      <MessageImages inquiryId={thread.id} imageIds={message.image_ids} />
+                    </div>
+                  ) : null}
                   {message.body}
                   <span
                     className={`mt-1 block text-[11px] ${isMine ? "text-white/70" : "text-ink-400"}`}
@@ -192,26 +277,72 @@ export function MessageThread({ thread }: { thread: InquiryThread }) {
       </div>
 
       {error ? (
-        <p role="alert" className="text-sm text-brand-600">
+        <p role="alert" className="text-sm text-red-600">
           {error}
         </p>
       ) : null}
 
       {/* Composer — closed threads are read-only. */}
       {thread.status !== "closed" && thread.status !== "declined" ? (
-        <form onSubmit={onSend} className="flex gap-2">
+        <form onSubmit={onSend} className="space-y-2">
+          {photos.length > 0 ? (
+            <ul className="flex flex-wrap gap-2">
+              {photos.map((photo, i) => (
+                <li key={photo.id} className="relative">
+                  <div
+                    role="img"
+                    aria-label={t("openPhoto", { n: i + 1, total: photos.length })}
+                    style={{ backgroundImage: `url("${photo.preview}")` }}
+                    className="h-20 w-20 rounded-xl border border-ink-200 bg-cover bg-center"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removePhoto(photo)}
+                    disabled={pending}
+                    aria-label={t("removePhoto")}
+                    className="absolute -top-2 -right-2 rounded-full bg-ink-800 p-1 text-white shadow-sm transition hover:bg-ink-900 disabled:opacity-50"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="flex gap-2">
+          <input
+            ref={fileInput}
+            type="file"
+            accept={PHOTO_TYPES.join(",")}
+            multiple
+            onChange={onPickPhotos}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => fileInput.current?.click()}
+            disabled={pending || preparing || photos.length >= MAX_MESSAGE_IMAGES}
+            aria-label={t("addPhoto")}
+            title={t("addPhoto")}
+            className="flex w-11 shrink-0 items-center justify-center rounded-xl border border-ink-200 text-ink-600 transition hover:bg-ink-100 disabled:opacity-50"
+          >
+            {preparing ? (
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+            ) : (
+              <ImagePlus className="h-5 w-5" aria-hidden />
+            )}
+          </button>
           <input
             type="text"
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder={t("placeholder")}
             maxLength={4000}
-            className="flex-1 rounded-xl border border-ink-200 px-3.5 py-2.5 text-sm text-ink-800 transition focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
+            className="min-w-0 flex-1 rounded-xl border border-ink-200 px-3.5 py-2.5 text-sm text-ink-800 transition focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
           />
           <button
             type="submit"
-            disabled={pending || !body.trim()}
-            className="flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:opacity-50"
+            disabled={!canSend}
+            className="flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:opacity-50"
           >
             {pending ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -220,6 +351,7 @@ export function MessageThread({ thread }: { thread: InquiryThread }) {
             )}
             {t("send")}
           </button>
+          </div>
         </form>
       ) : (
         <p className="text-center text-sm text-ink-400">

@@ -366,6 +366,7 @@ export const DEMO_PROPERTIES: DemoProperty[] = SPECS.map((spec, i) => {
     video_url: null,
     external_id: null,
     archived_at: null,
+    first_published_at: null,
     claim_status: spec.unclaimed ? "unclaimed" : "claimed",
     // Demo fixtures are written with street addresses already, so they stand in
     // for listings that have been through enrichment.

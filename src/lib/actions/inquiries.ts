@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { MAX_MESSAGE_IMAGES } from "@/lib/message-images";
 
 export interface ActionResult {
   ok: boolean;
@@ -156,10 +157,15 @@ export async function respondToInquiry(input: unknown): Promise<ActionResult> {
   return { ok: true };
 }
 
-const messageSchema = z.object({
-  inquiryId: z.string().uuid(),
-  body: z.string().trim().min(1).max(4000),
-});
+const messageSchema = z
+  .object({
+    inquiryId: z.string().uuid(),
+    body: z.string().trim().max(4000),
+    // Uploaded straight from the browser to Storage (under RLS) first. Only
+    // ids travel here; the folder always comes from the inquiry itself.
+    imageIds: z.array(z.string().uuid()).max(MAX_MESSAGE_IMAGES).default([]),
+  })
+  .refine((v) => v.body.length > 0 || v.imageIds.length > 0);
 
 export async function sendMessage(input: unknown): Promise<ActionResult> {
   if (!isSupabaseConfigured()) {
@@ -168,7 +174,7 @@ export async function sendMessage(input: unknown): Promise<ActionResult> {
 
   const parsed = messageSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Message can't be empty." };
-  const { inquiryId, body } = parsed.data;
+  const { inquiryId, body, imageIds } = parsed.data;
 
   const supabase = await createClient();
   const {
@@ -179,7 +185,7 @@ export async function sendMessage(input: unknown): Promise<ActionResult> {
   // RLS enforces that the sender is a party on this thread.
   const { error } = await supabase
     .from("messages")
-    .insert({ inquiry_id: inquiryId, sender_id: user.id, body });
+    .insert({ inquiry_id: inquiryId, sender_id: user.id, body, image_ids: imageIds });
 
   if (error) return { ok: false, error: error.message };
 

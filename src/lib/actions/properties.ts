@@ -1,13 +1,18 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
+import { getLocale } from "next-intl/server";
 import { LISTINGS_CACHE_TAG } from "@/lib/data/queries";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getCurrentProfile } from "@/lib/auth";
 import { geocodeAddress, translateKoToEn } from "@/lib/geocode";
-import { romanizeAddress, romanizeName } from "@/lib/localize";
+import { displayAddress, displayName, romanizeAddress, romanizeName } from "@/lib/localize";
+import { sendEmail } from "@/lib/email";
+import { listingDeletedEmail, listingPublishedEmail } from "@/lib/listing-emails";
+import type { Locale } from "@/i18n/routing";
 import {
   MIN_AMENITIES,
   PROPERTY_TYPES,
@@ -39,6 +44,63 @@ async function requireOwnership(propertyId: string) {
 
   if (!data) return { supabase, error: "Listing not found." as const };
   return { supabase, userId: user.id };
+}
+
+/**
+ * Emails the host about their own listing once the response has gone out, in
+ * the language they're using the site in. A failed email never fails the save.
+ * The operator's house account is skipped: it would only be writing to itself.
+ */
+async function emailHost(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  propertyId: string,
+  event: "published" | "deleted",
+): Promise<void> {
+  try {
+    const [locale, profile, { data: auth }, { data: listing }] = await Promise.all([
+      getLocale() as Promise<Locale>,
+      getCurrentProfile(),
+      supabase.auth.getUser(),
+      supabase
+        .from("properties")
+        .select("slug, name_ko, name_en, address_ko, address_en")
+        .eq("id", propertyId)
+        .maybeSingle(),
+    ]);
+    const to = auth.user?.email;
+    if (!to || !listing || profile?.role === "admin") return;
+
+    const build = event === "published" ? listingPublishedEmail : listingDeletedEmail;
+    const email = build({
+      locale,
+      hostName: profile?.full_name ?? null,
+      listingName: displayName(listing, locale),
+      address: displayAddress(listing, locale),
+      slug: listing.slug,
+    });
+    after(() =>
+      sendEmail(to, email).catch((error) =>
+        console.error("Listing email failed", event, propertyId, error),
+      ),
+    );
+  } catch (error) {
+    console.error("Listing email failed", event, propertyId, error);
+  }
+}
+
+/** The "your listing is up" email: once per listing, not per publish toggle. */
+async function emailFirstPublish(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  propertyId: string,
+): Promise<void> {
+  // Only the request that fills the empty date gets a row back.
+  const { data } = await supabase
+    .from("properties")
+    .update({ first_published_at: new Date().toISOString() })
+    .eq("id", propertyId)
+    .is("first_published_at", null)
+    .select("id");
+  if (data && data.length > 0) await emailHost(supabase, propertyId, "published");
 }
 
 // ---------------------------------------------------------------------------
@@ -310,6 +372,7 @@ export async function finishListing(
       .update({ is_published: true, updated_at: new Date().toISOString() })
       .eq("id", propertyId);
     if (error) return { ok: false, error: error.message };
+    await emailFirstPublish(supabase, propertyId);
   }
 
   revalidatePath("/dashboard/properties");
@@ -358,6 +421,7 @@ export async function setPublished(
     .eq("id", propertyId);
 
   if (error) return { ok: false, error: error.message };
+  if (isPublished) await emailFirstPublish(supabase, propertyId);
 
   revalidatePath("/dashboard/properties");
   revalidatePath("/search");
@@ -382,9 +446,11 @@ export async function archiveProperty(propertyId: string): Promise<ActionResult>
   const now = new Date().toISOString();
   const { error } = await supabase
     .from("properties")
-    .update({ is_published: false, archived_at: now, updated_at: now })
+    // Cleared so whoever takes the place over gets their own "it's live" email.
+    .update({ is_published: false, archived_at: now, first_published_at: null, updated_at: now })
     .eq("id", propertyId);
   if (error) return { ok: false, error: error.message };
+  await emailHost(supabase, propertyId, "deleted");
 
   revalidatePath("/dashboard/properties");
   revalidatePath("/search");
