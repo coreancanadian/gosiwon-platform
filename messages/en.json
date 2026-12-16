@@ -345,7 +345,10 @@
     "noClaims": "No verification requests waiting.",
     "approve": "Approve",
     "reject": "Reject",
-    "rejectPrompt": "Why are you rejecting this claim?"
+    "rejectPrompt": "Why are you rejecting this claim?",
+    "loadFailed": "Couldn't load the claims. Please try again shortly.",
+    "tenantAccount": "renter account",
+    "approveConfirm": "Approving hands this listing to the claimant, who can then edit it and receive its inquiries. Approve?"
   },
   "Plan": {
     "yourPlan": "Your plan",

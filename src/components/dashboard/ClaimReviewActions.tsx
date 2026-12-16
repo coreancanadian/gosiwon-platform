@@ -13,6 +13,8 @@ export function ClaimReviewActions({ claimId }: { claimId: string }) {
   const [error, setError] = useState<string | null>(null);
 
   function onApprove() {
+    // Approving hands the listing over, so it shouldn't be a single stray click.
+    if (!window.confirm(t("approveConfirm"))) return;
     setError(null);
     startTransition(async () => {
       const result = await approveClaim(claimId);

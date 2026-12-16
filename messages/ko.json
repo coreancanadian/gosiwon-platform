@@ -345,7 +345,10 @@
     "noClaims": "대기 중인 인증 요청이 없습니다.",
     "approve": "승인",
     "reject": "거절",
-    "rejectPrompt": "거절 사유를 입력해 주세요"
+    "rejectPrompt": "거절 사유를 입력해 주세요",
+    "loadFailed": "인증 요청을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "tenantAccount": "세입자 계정",
+    "approveConfirm": "승인하면 이 매물이 신청자에게 넘어가고, 신청자가 직접 수정하고 문의를 받게 돼요. 승인할까요?"
   },
   "Plan": {
     "yourPlan": "이용 중인 요금제",
