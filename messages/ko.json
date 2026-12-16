@@ -253,7 +253,12 @@
     "addressSearchPlaceholder": "‘주소 검색’을 눌러 주소를 찾아 주세요",
     "addressSearchFailed": "주소 검색을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
     "addressDetailPlaceholder": "예: 3층 302호",
-    "close": "닫기"
+    "close": "닫기",
+    "deleteListing": "매물 삭제",
+    "deleteListingHint": "더 이상 운영하지 않는 곳이라면 삭제해 주세요. 사이트와 ‘내 매물’에서 바로 사라져요. 매물 정보는 캠퍼스플랫에 보관되니, 다시 운영하게 되면 문의해 주세요.",
+    "deleteListingConfirm": "‘{name}’ 매물을 삭제할까요? 사이트와 ‘내 매물’에서 바로 사라지고, 직접 되돌릴 수 없어요.",
+    "deleteListingFailed": "삭제하지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "deletedBanner": "매물이 삭제되었어요."
   },
   "Messages": {
     "title": "메시지",
@@ -631,6 +636,14 @@
     "inquiries": "문의 {count}건",
     "noName": "이름 없음",
     "empty": "아직 사장님이 등록한 매물이 없어요.",
-    "loadFailed": "목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
+    "loadFailed": "목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "archivedTitle": "삭제된 매물 {count}개",
+    "archivedHint": "사장님이 삭제한 매물이에요. 사이트에는 보이지 않아요. 새 사장님의 사업자등록증을 확인한 뒤 넘겨 주세요.",
+    "archivedOn": "{date} 삭제",
+    "resumeLabel": "새 사장님의 가입 이메일",
+    "resume": "넘기고 다시 시작",
+    "resumeConfirm": "이 매물을 {email} 계정으로 넘길까요? 비공개 상태로 넘어가고, 새 사장님이 내용을 확인한 뒤 공개할 수 있어요.",
+    "resumeNoAccount": "이 이메일로 가입하고 인증을 마친 계정이 없어요. 새 사장님이 먼저 회원가입을 해야 해요.",
+    "resumeFailed": "처리하지 못했어요. 잠시 후 다시 시도해 주세요."
   }
 }

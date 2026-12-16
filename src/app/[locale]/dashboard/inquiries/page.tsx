@@ -90,7 +90,7 @@ export default async function DashboardInquiriesPage({
               <span
                 className={`rounded-full px-2 py-0.5 text-xs ${
                   key === "waiting" && counts.waiting > 0
-                    ? "bg-brand-500 font-semibold text-white"
+                    ? "bg-red-600 font-semibold text-white"
                     : "bg-ink-100 text-ink-500"
                 }`}
               >

@@ -17,7 +17,7 @@ export default async function DashboardPropertiesPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ page?: string; registered?: string }>;
+  searchParams: Promise<{ page?: string; registered?: string; deleted?: string }>;
 }) {
   const [{ locale }, sp] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
@@ -33,6 +33,12 @@ export default async function DashboardPropertiesPage({
         <p className="mb-6 flex items-center gap-2 rounded-[var(--radius-card)] bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
           <CircleCheck className="h-4 w-4 shrink-0" aria-hidden />
           {t("registeredBanner")}
+        </p>
+      ) : null}
+      {sp.deleted ? (
+        <p className="mb-6 flex items-center gap-2 rounded-[var(--radius-card)] bg-ink-100 px-4 py-3 text-sm font-medium text-ink-700">
+          <CircleCheck className="h-4 w-4 shrink-0" aria-hidden />
+          {t("deletedBanner")}
         </p>
       ) : null}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">

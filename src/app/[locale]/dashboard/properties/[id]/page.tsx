@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { getOwnerProperty } from "@/lib/data/owner";
 import { getAmenities, getPropertyAmenitySlugs } from "@/lib/data/queries";
 import { PropertyEditor } from "@/components/dashboard/PropertyEditor";
+import { DeleteListing } from "@/components/dashboard/DeleteListing";
 
 export default async function EditPropertyPage({
   params,
@@ -60,6 +61,8 @@ export default async function EditPropertyPage({
         // Sent here by a publish that was refused for missing parts.
         highlightMissing={complete === "1"}
       />
+
+      <DeleteListing propertyId={property.id} name={property.name_ko} />
     </div>
   );
 }

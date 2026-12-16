@@ -95,6 +95,7 @@ export async function approveClaim(claimId: string): Promise<ActionResult> {
   return { ok: true };
 }
 
+/** Admin rejects; the listing goes back to unclaimed if nobody else is waiting. */
 export async function rejectClaim(
   claimId: string,
   note: string,
@@ -103,46 +104,15 @@ export async function rejectClaim(
     return { ok: false, error: "Database is not configured." };
   }
 
+  // Through the database function: RLS only lets claimants touch their own
+  // claim, so a direct update from here changed no rows and looked like success.
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: "You need to be signed in." };
-
-  const { data: claim } = await supabase
-    .from("property_claims")
-    .select("property_id")
-    .eq("id", claimId)
-    .maybeSingle();
-
-  const { error } = await supabase
-    .from("property_claims")
-    .update({
-      status: "rejected",
-      reviewer_id: user.id,
-      review_note: note,
-      reviewed_at: new Date().toISOString(),
-    })
-    .eq("id", claimId);
+  const { error } = await supabase.rpc("reject_property_claim", {
+    p_claim_id: claimId,
+    p_note: note,
+  });
 
   if (error) return { ok: false, error: error.message };
-
-  // Put the listing back in play if no other claim is outstanding.
-  if (claim) {
-    const { count } = await supabase
-      .from("property_claims")
-      .select("id", { count: "exact", head: true })
-      .eq("property_id", claim.property_id)
-      .eq("status", "pending");
-
-    if ((count ?? 0) === 0) {
-      await supabase
-        .from("properties")
-        .update({ claim_status: "unclaimed" })
-        .eq("id", claim.property_id)
-        .eq("claim_status", "pending");
-    }
-  }
 
   revalidatePath("/dashboard/claims");
   return { ok: true };

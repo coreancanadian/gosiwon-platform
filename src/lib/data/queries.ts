@@ -415,6 +415,8 @@ export async function getPropertyBySlug(
     .from("properties")
     .select(PROPERTY_SELECT)
     .eq("slug", slug)
+    // RLS still lets the host read their own deleted listing; the page shouldn't.
+    .is("archived_at", null)
     .maybeSingle();
 
   if (error) throw new Error(`Failed to load listing: ${error.message}`);

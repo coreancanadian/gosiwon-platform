@@ -257,6 +257,8 @@ export type Property = {
   price_min: number | null;
   price_max: number | null;
   is_published: boolean;
+  /** Set when the host deleted the listing; the record is kept (migration 0016). */
+  archived_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -454,6 +456,16 @@ export interface Database {
       };
       approve_property_claim: {
         Args: { p_claim_id: string };
+        Returns: undefined;
+      };
+      /** See supabase/migrations/0016. Admin-only. */
+      reject_property_claim: {
+        Args: { p_claim_id: string; p_note: string };
+        Returns: undefined;
+      };
+      /** See supabase/migrations/0016. Admin-only. */
+      resume_archived_property: {
+        Args: { p_property_id: string; p_owner_email: string };
         Returns: undefined;
       };
       /** See supabase/migrations/0012. Admin-only; raises for anyone else. */

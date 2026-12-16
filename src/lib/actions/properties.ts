@@ -34,6 +34,7 @@ async function requireOwnership(propertyId: string) {
     .select("id")
     .eq("id", propertyId)
     .eq("owner_id", user.id)
+    .is("archived_at", null)
     .maybeSingle();
 
   if (!data) return { supabase, error: "Listing not found." as const };
@@ -148,6 +149,7 @@ export async function saveListing(
       .select("id, address_ko, lat, lng")
       .eq("id", propertyId)
       .eq("owner_id", user.id)
+      .is("archived_at", null)
       .maybeSingle();
     if (!existing) return { ok: false, error: "Listing not found." };
     addressChanged = existing.address_ko !== fields.address_ko;
@@ -359,6 +361,64 @@ export async function setPublished(
 
   revalidatePath("/dashboard/properties");
   revalidatePath("/search");
+  updateTag(LISTINGS_CACHE_TAG);
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Deleting and resuming
+// ---------------------------------------------------------------------------
+
+/**
+ * The host stops running this place. It leaves the site and their dashboard,
+ * but the record stays so the operator can hand it to whoever takes over.
+ */
+export async function archiveProperty(propertyId: string): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
+
+  const { supabase, error: ownershipError } = await requireOwnership(propertyId);
+  if (ownershipError) return { ok: false, error: ownershipError };
+
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from("properties")
+    .update({ is_published: false, archived_at: now, updated_at: now })
+    .eq("id", propertyId);
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/dashboard/properties");
+  revalidatePath("/search");
+  updateTag(LISTINGS_CACHE_TAG);
+  return { ok: true };
+}
+
+/**
+ * Admin only (checked inside the database function): give a deleted listing
+ * to the host with this account email. It comes back unpublished.
+ */
+export async function resumeProperty(
+  propertyId: string,
+  ownerEmail: string,
+): Promise<{ ok: boolean; error?: "no_such_account" | "failed" }> {
+  if (!isSupabaseConfigured()) return { ok: false, error: "failed" };
+
+  const parsed = z
+    .object({ propertyId: z.string().uuid(), ownerEmail: z.string().trim().email() })
+    .safeParse({ propertyId, ownerEmail });
+  if (!parsed.success) return { ok: false, error: "no_such_account" };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("resume_archived_property", {
+    p_property_id: parsed.data.propertyId,
+    p_owner_email: parsed.data.ownerEmail,
+  });
+  if (error) {
+    if (error.message.includes("no_such_account")) return { ok: false, error: "no_such_account" };
+    console.error("resumeProperty failed", error);
+    return { ok: false, error: "failed" };
+  }
+
+  revalidatePath("/dashboard/host-listings");
   updateTag(LISTINGS_CACHE_TAG);
   return { ok: true };
 }

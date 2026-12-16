@@ -253,7 +253,12 @@
     "addressSearchPlaceholder": "Press “Find address” to look it up",
     "addressSearchFailed": "Couldn't load the address search. Please try again shortly.",
     "addressDetailPlaceholder": "e.g. 3F, Room 302",
-    "close": "Close"
+    "close": "Close",
+    "deleteListing": "Delete listing",
+    "deleteListingHint": "Delete this if you no longer run the place. It disappears from the site and My listings right away. Campusflat keeps the listing's information, so contact us if you start running it again.",
+    "deleteListingConfirm": "Delete “{name}”? It disappears from the site and My listings right away, and you can't undo this yourself.",
+    "deleteListingFailed": "Couldn't delete the listing. Please try again shortly.",
+    "deletedBanner": "Your listing was deleted."
   },
   "Messages": {
     "title": "Messages",
@@ -631,6 +636,14 @@
     "inquiries": "{count, plural, one {# inquiry} other {# inquiries}}",
     "noName": "No name",
     "empty": "No host has registered a listing yet.",
-    "loadFailed": "Couldn't load the list. Please try again shortly."
+    "loadFailed": "Couldn't load the list. Please try again shortly.",
+    "archivedTitle": "Deleted listings ({count})",
+    "archivedHint": "Deleted by their host and hidden from the site. Check the new host's business registration, then hand the listing over.",
+    "archivedOn": "Deleted {date}",
+    "resumeLabel": "New host's account email",
+    "resume": "Hand over and resume",
+    "resumeConfirm": "Hand this listing to {email}? It stays unpublished until the new host checks it and makes it public.",
+    "resumeNoAccount": "No confirmed account uses this email. The new host needs to sign up first.",
+    "resumeFailed": "That didn't work. Please try again shortly."
   }
 }

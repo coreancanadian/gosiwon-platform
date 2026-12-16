@@ -2,7 +2,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, Mail, Phone, UserRound } from "lucide-react";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentProfile } from "@/lib/auth";
-import { getHostListings } from "@/lib/data/admin";
+import { getHostListings, type HostListing } from "@/lib/data/admin";
+import { ResumeListing } from "@/components/dashboard/ResumeListing";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { displayAddress, displayName } from "@/lib/localize";
 
@@ -45,41 +46,11 @@ export default async function HostListingsPage({
     );
   }
 
-  const { listings, pendingClaims } = report;
+  const { listings, archived, pendingClaims } = report;
   const claimed = listings.filter((l) => l.source === "claimed").length;
 
-  return (
-    <div>
-      <h2 className="text-lg font-semibold tracking-tight text-ink-900">{t("title")}</h2>
-      <p className="mt-1 text-sm text-ink-500">{t("subtitle")}</p>
-
-      {listings.length > 0 ? (
-        <p className="mt-3 text-sm font-medium text-ink-700">
-          {t("summary", {
-            total: listings.length,
-            claimed,
-            created: listings.length - claimed,
-          })}
-        </p>
-      ) : null}
-
-      {pendingClaims > 0 ? (
-        <Link
-          href="/dashboard/claims"
-          className="mt-4 flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 transition hover:bg-brand-100/60"
-        >
-          {t("pendingClaims", { count: pendingClaims })}
-          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
-        </Link>
-      ) : null}
-
-      <div className="mt-5 space-y-3">
-        {listings.length === 0 ? (
-          <p className="rounded-[var(--radius-card)] border border-ink-200 bg-ink-50 px-6 py-12 text-center text-sm text-ink-500">
-            {t("empty")}
-          </p>
-        ) : (
-          listings.map((listing) => {
+  // One card for both lists; a deleted listing adds the hand-over form.
+  const card = (listing: HostListing) => {
             const name = displayName(listing, locale);
             return (
               <article
@@ -109,12 +80,18 @@ export default async function HostListingsPage({
                   </span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                      listing.isPublished
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-ink-100 text-ink-600"
+                      listing.archivedAt
+                        ? "bg-red-50 text-red-700"
+                        : listing.isPublished
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-ink-100 text-ink-600"
                     }`}
                   >
-                    {listing.isPublished ? t("published") : t("draft")}
+                    {listing.archivedAt
+                      ? t("archivedOn", { date: date(listing.archivedAt) })
+                      : listing.isPublished
+                        ? t("published")
+                        : t("draft")}
                   </span>
                 </div>
 
@@ -154,11 +131,55 @@ export default async function HostListingsPage({
                   {t("rooms", { count: listing.rooms })} ·{" "}
                   {t("inquiries", { count: listing.inquiries })}
                 </p>
+                {listing.archivedAt ? <ResumeListing propertyId={listing.id} /> : null}
               </article>
             );
-          })
+  };
+
+  return (
+    <div>
+      <h2 className="text-lg font-semibold tracking-tight text-ink-900">{t("title")}</h2>
+      <p className="mt-1 text-sm text-ink-500">{t("subtitle")}</p>
+
+      {listings.length > 0 ? (
+        <p className="mt-3 text-sm font-medium text-ink-700">
+          {t("summary", {
+            total: listings.length,
+            claimed,
+            created: listings.length - claimed,
+          })}
+        </p>
+      ) : null}
+
+      {pendingClaims > 0 ? (
+        <Link
+          href="/dashboard/claims"
+          className="mt-4 flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 transition hover:bg-brand-100/60"
+        >
+          {t("pendingClaims", { count: pendingClaims })}
+          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+        </Link>
+      ) : null}
+
+      <div className="mt-5 space-y-3">
+        {listings.length === 0 ? (
+          <p className="rounded-[var(--radius-card)] border border-ink-200 bg-ink-50 px-6 py-12 text-center text-sm text-ink-500">
+            {t("empty")}
+          </p>
+        ) : (
+          listings.map(card)
         )}
       </div>
+
+      {archived.length > 0 ? (
+        <section className="mt-10">
+          <h2 className="text-lg font-semibold tracking-tight text-ink-900">
+            {t("archivedTitle", { count: archived.length })}
+          </h2>
+          <p className="mt-1 text-sm text-ink-500">{t("archivedHint")}</p>
+          <div className="mt-5 space-y-3">{archived.map(card)}</div>
+        </section>
+      ) : null}
     </div>
   );
 }

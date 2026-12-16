@@ -36,7 +36,7 @@ const LABEL = "mb-1.5 block text-sm font-medium text-ink-700";
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 const inputClass = (invalid = false) =>
-  `${INPUT} ${invalid ? "border-brand-500 bg-brand-50/40" : "border-ink-200"}`;
+  `${INPUT} ${invalid ? "border-red-500 bg-red-50/40" : "border-ink-200"}`;
 
 type RoomDraft = {
   key: string;
@@ -62,7 +62,7 @@ const newKey = () => crypto.randomUUID();
 
 function RequiredMark() {
   return (
-    <span className="ml-0.5 text-brand-600" aria-hidden>
+    <span className="ml-0.5 text-red-600" aria-hidden>
       *
     </span>
   );
@@ -71,7 +71,7 @@ function RequiredMark() {
 function FieldError({ show, children }: { show: boolean; children: React.ReactNode }) {
   if (!show) return null;
   return (
-    <p role="alert" className="mt-1.5 text-sm text-brand-600">
+    <p role="alert" className="mt-1.5 text-sm text-red-600">
       {children}
     </p>
   );
@@ -94,7 +94,7 @@ function Section({
     <section
       id={id}
       className={`scroll-mt-24 rounded-[var(--radius-card)] border p-5 ${
-        invalid ? "border-brand-400" : "border-ink-200"
+        invalid ? "border-red-400" : "border-ink-200"
       }`}
     >
       <h2 className="text-lg font-semibold tracking-tight text-ink-900">
@@ -671,7 +671,7 @@ export function PropertyEditor({
           />
         </label>
         <p className="mt-2 text-xs text-ink-400">{t("photosHint")}</p>
-        {photoError ? <p className="mt-2 text-sm text-brand-600">{photoError}</p> : null}
+        {photoError ? <p className="mt-2 text-sm text-red-600">{photoError}</p> : null}
         <FieldError show={err("photos")}>{t("errPhotos")}</FieldError>
 
         {photos.length > 0 ? (
@@ -903,10 +903,10 @@ export function PropertyEditor({
             </span>
           ) : null}
           {showErrors && Object.values(missing).some(Boolean) ? (
-            <span className="text-sm text-brand-600">{t("fixErrors")}</span>
+            <span className="text-sm text-red-600">{t("fixErrors")}</span>
           ) : null}
           {submitError && status === "error" ? (
-            <span role="alert" className="text-sm text-brand-600">
+            <span role="alert" className="text-sm text-red-600">
               {submitError}
             </span>
           ) : null}

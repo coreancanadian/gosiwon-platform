@@ -148,7 +148,7 @@ export function AddressSearch({
         }}
         className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${
           invalid
-            ? "border-brand-500 bg-brand-500 text-white hover:bg-brand-600"
+            ? "border-red-500 bg-white text-red-600 hover:bg-red-50"
             : "border-ink-300 text-ink-700 hover:bg-ink-50"
         }`}
       >
@@ -183,7 +183,7 @@ export function AddressSearch({
                 </div>
               ) : null}
               {failed ? (
-                <p className="p-6 text-center text-sm text-brand-600">{t("addressSearchFailed")}</p>
+                <p className="p-6 text-center text-sm text-red-600">{t("addressSearchFailed")}</p>
               ) : null}
               <div ref={frame} className="h-full w-full" />
             </div>

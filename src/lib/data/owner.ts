@@ -52,6 +52,7 @@ export async function getOwnerProperties(
     .from("properties")
     .select("*, rooms (*), property_images (*), regions (*)", { count: "exact" })
     .eq("owner_id", user.id)
+    .is("archived_at", null)
     .order("updated_at", { ascending: false })
     .range(from, from + pageSize - 1);
 
@@ -83,6 +84,7 @@ export async function getOwnerProperty(
     .select("*, rooms (*), property_images (*), regions (*)")
     .eq("id", propertyId)
     .eq("owner_id", user.id)
+    .is("archived_at", null)
     .maybeSingle();
 
   if (error) throw new Error(`Failed to load listing: ${error.message}`);
@@ -108,7 +110,8 @@ export async function getOwnerStats(): Promise<OwnerStats> {
     supabase
       .from("properties")
       .select("id, is_published, rooms (id)")
-      .eq("owner_id", user.id),
+      .eq("owner_id", user.id)
+      .is("archived_at", null),
     supabase
       .from("inquiries")
       .select("id", { count: "exact", head: true })
