@@ -10,10 +10,13 @@ import { displayAddress, displayName } from "@/lib/localize";
 /** Admin-only: every listing a real host has registered, claimed or new. */
 export default async function HostListingsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ view?: string }>;
 }) {
-  const { locale } = await params;
+  const [{ locale }, { view }] = await Promise.all([params, searchParams]);
+  const showArchived = view === "deleted";
   setRequestLocale(locale);
 
   if (!isSupabaseConfigured()) return null;
@@ -47,6 +50,7 @@ export default async function HostListingsPage({
   }
 
   const { listings, archived, pendingClaims } = report;
+  const shown = showArchived ? archived : listings;
   const claimed = listings.filter((l) => l.source === "claimed").length;
 
   // One card for both lists; a deleted listing adds the hand-over form.
@@ -139,17 +143,9 @@ export default async function HostListingsPage({
   return (
     <div>
       <h2 className="text-lg font-semibold tracking-tight text-ink-900">{t("title")}</h2>
-      <p className="mt-1 text-sm text-ink-500">{t("subtitle")}</p>
-
-      {listings.length > 0 ? (
-        <p className="mt-3 text-sm font-medium text-ink-700">
-          {t("summary", {
-            total: listings.length,
-            claimed,
-            created: listings.length - claimed,
-          })}
-        </p>
-      ) : null}
+      <p className="mt-1 text-sm text-ink-500">
+        {showArchived ? t("archivedHint") : t("subtitle")}
+      </p>
 
       {pendingClaims > 0 ? (
         <Link
@@ -161,25 +157,50 @@ export default async function HostListingsPage({
         </Link>
       ) : null}
 
-      <div className="mt-5 space-y-3">
-        {listings.length === 0 ? (
+      <nav aria-label={t("title")} className="mt-5 flex flex-wrap gap-2">
+        {[
+          { href: "/dashboard/host-listings", label: t("tabActive"), count: listings.length, on: !showArchived },
+          {
+            href: "/dashboard/host-listings?view=deleted",
+            label: t("tabDeleted"),
+            count: archived.length,
+            on: showArchived,
+          },
+        ].map((tab) => (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            aria-current={tab.on ? "page" : undefined}
+            className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+              tab.on
+                ? "border-brand-500 bg-brand-500 text-white"
+                : "border-ink-200 text-ink-700 hover:bg-ink-100"
+            }`}
+          >
+            {tab.label} <span className="tabular-nums">{tab.count}</span>
+          </Link>
+        ))}
+      </nav>
+
+      {!showArchived && listings.length > 0 ? (
+        <p className="mt-4 text-sm font-medium text-ink-700">
+          {t("summary", {
+            total: listings.length,
+            claimed,
+            created: listings.length - claimed,
+          })}
+        </p>
+      ) : null}
+
+      <div className="mt-4 space-y-3">
+        {shown.length === 0 ? (
           <p className="rounded-[var(--radius-card)] border border-ink-200 bg-ink-50 px-6 py-12 text-center text-sm text-ink-500">
-            {t("empty")}
+            {showArchived ? t("archivedEmpty") : t("empty")}
           </p>
         ) : (
-          listings.map(card)
+          shown.map(card)
         )}
       </div>
-
-      {archived.length > 0 ? (
-        <section className="mt-10">
-          <h2 className="text-lg font-semibold tracking-tight text-ink-900">
-            {t("archivedTitle", { count: archived.length })}
-          </h2>
-          <p className="mt-1 text-sm text-ink-500">{t("archivedHint")}</p>
-          <div className="mt-5 space-y-3">{archived.map(card)}</div>
-        </section>
-      ) : null}
     </div>
   );
 }

@@ -648,13 +648,15 @@
     "noName": "No name",
     "empty": "No host has registered a listing yet.",
     "loadFailed": "Couldn't load the list. Please try again shortly.",
-    "archivedTitle": "Deleted listings ({count})",
     "archivedHint": "Deleted by their host and hidden from the site. Check the new host's business registration, then hand the listing over.",
     "archivedOn": "Deleted {date}",
     "resumeLabel": "New host's account email",
     "resume": "Hand over and resume",
     "resumeConfirm": "Hand this listing to {email}? It stays unpublished until the new host checks it and makes it public.",
     "resumeNoAccount": "No confirmed account uses this email. The new host needs to sign up first.",
-    "resumeFailed": "That didn't work. Please try again shortly."
+    "resumeFailed": "That didn't work. Please try again shortly.",
+    "tabActive": "Registered",
+    "tabDeleted": "Deleted",
+    "archivedEmpty": "No deleted listings."
   }
 }
